@@ -87,7 +87,7 @@ bool LLFloaterGLTFAssetEditor::postBuild()
     mCtrlRotY = getChild<LLSpinCtrl>("Rot Y", true);
     mCtrlRotY->setCommitCallback([this](LLUICtrl* ctrl, const LLSD& param) { onCommitTransform(); });
     mCtrlRotZ = getChild<LLSpinCtrl>("Rot Z", true);
-    mCtrlPosZ->setCommitCallback([this](LLUICtrl* ctrl, const LLSD& param) { onCommitTransform(); });
+    mCtrlRotZ->setCommitCallback([this](LLUICtrl* ctrl, const LLSD& param) { onCommitTransform(); });
     setTransformsEnabled(false);
     // todo: do multiple panels based on selected element.
     mTransformsPanel = getChild<LLPanel>("transform_panel", true);
