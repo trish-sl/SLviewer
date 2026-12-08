@@ -2544,7 +2544,7 @@ bool LLViewerShaderMgr::loadShadersDeferred()
     {
         gDeferredPostTonemapLegacyGammaCorrectProgram.mName = "Deferred Tonemap Legacy Gamma Post Process";
         gDeferredPostTonemapLegacyGammaCorrectProgram.mFeatures.hasSrgb = true;
-        gDeferredPostTonemapProgram.mFeatures.isDeferred = true;
+        gDeferredPostTonemapLegacyGammaCorrectProgram.mFeatures.isDeferred = true;
         gDeferredPostTonemapLegacyGammaCorrectProgram.mFeatures.hasTonemap = true;
         gDeferredPostTonemapLegacyGammaCorrectProgram.mShaderFiles.clear();
         gDeferredPostTonemapLegacyGammaCorrectProgram.clearPermutations();
