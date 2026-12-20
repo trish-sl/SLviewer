@@ -1411,6 +1411,20 @@ void LLVOAvatar::updateSpatialExtents(LLVector4a& newMin, LLVector4a &newMax)
 }
 
 
+// An attachment's box is only moved while its avatar is visible (small attachments
+// of a hidden avatar are skipped in idleUpdateMisc), so an avatar that arrived out
+// of view can keep attachment boxes where it was first seen, possibly far away.
+static const F32 STALE_ATTACHMENT_BOX_DISTANCE = 16.f;
+
+static bool is_attachment_box_far(const LLVector4a* ext, const LLVector4a& avatar_pos)
+{
+    LLVector4a center;
+    center.setAdd(ext[0], ext[1]);
+    center.mul(0.5f);
+    center.sub(avatar_pos);
+    return center.getLength3().getF32() > STALE_ATTACHMENT_BOX_DISTANCE;
+}
+
 void LLVOAvatar::calculateSpatialExtents(LLVector4a& newMin, LLVector4a& newMax)
 {
     LL_PROFILE_ZONE_SCOPED_CATEGORY_AVATAR;
@@ -1532,7 +1546,10 @@ void LLVOAvatar::calculateSpatialExtents(LLVector4a& newMin, LLVector4a& newMax)
                                 // Only add the prim to spatial extents calculations if it isn't a megaprim.
                                 // max_attachment_span calculated at the start of the function
                                 // (currently 5 times our max prim size)
-                                if (lt == 0x7)
+                                // Skip a box left far from the avatar: stretching over it
+                                // moves the avatar's box center away, and the avatar can then
+                                // be skipped as beyond the avatar render distance.
+                                if (lt == 0x7 && !is_attachment_box_far(ext, pos))
                                 {
                                     update_min_max(newMin,newMax,ext[0]);
                                     update_min_max(newMin,newMax,ext[1]);
@@ -3195,6 +3212,8 @@ void LLVOAvatar::idleUpdateMisc(bool detailed_update)
     {
         U32 draw_order = 0;
         bool attachment_selected = LLSelectMgr::getInstance()->getSelection()->getObjectCount() > 0 && LLSelectMgr::getInstance()->getSelection()->isAttachment();
+        LLVector4a avatar_pos;
+        avatar_pos.load3(getPositionAgent().mV);
         for (const auto& [attachment_point_id, attachment] : mAttachmentPoints)
         {
             for (auto& attached_object : attachment->mAttachedObjects)
@@ -3209,7 +3228,10 @@ void LLVOAvatar::idleUpdateMisc(bool detailed_update)
 
                 LLSpatialBridge* bridge = attached_object->mDrawable->getSpatialBridge();
 
-                if (visible || !(bridge && bridge->getRadius() < 2.0))
+                // Small attachments of a hidden avatar are not moved, unless
+                // their box was left far from the avatar.
+                if (visible || !(bridge && bridge->getRadius() < 2.0)
+                    || is_attachment_box_far(bridge->getSpatialExtents(), avatar_pos))
                 {
                     //override rigged attachments' octree spatial extents with this avatar's bounding box
                     bool rigged = false;
