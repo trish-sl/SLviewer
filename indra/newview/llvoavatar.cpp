@@ -2815,6 +2815,14 @@ S32 LLVOAvatar::setTETexture(const U8 te, const LLUUID& uuid)
         return LLViewerObject::setTETexture(te, LLUUID::null);
     }
 
+    // The sim can send an appearance whose baked textures are all null, typically after a region
+    // crossing. Requested by URL, a null id gets a generated one that passes for a real bake, replaces
+    // the good textures and then fails to load. Keep the current textures until real ones arrive.
+    if (uuid.isNull())
+    {
+        return TEM_CHANGE_NONE;
+    }
+
     LLViewerFetchedTexture *image = getBakedTextureImage(te,uuid);
     llassert(image);
     return setTETextureCore(te, image);
