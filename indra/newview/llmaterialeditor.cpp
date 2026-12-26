@@ -2797,7 +2797,7 @@ bool LLMaterialEditor::setFromGltfModel(const tinygltf::Model& model, S32 index,
 
             // get base color texture
             index = material_in.pbrMetallicRoughness.baseColorTexture.index;
-            if (index >= 0)
+            if (index >= 0 && index < (S32)model.images.size())
             {
                 id.set(model.images[index].uri);
                 setBaseColorId(id);
@@ -2809,7 +2809,7 @@ bool LLMaterialEditor::setFromGltfModel(const tinygltf::Model& model, S32 index,
 
             // get normal map
             index = material_in.normalTexture.index;
-            if (index >= 0)
+            if (index >= 0 && index < (S32)model.images.size())
             {
                 id.set(model.images[index].uri);
                 setNormalId(id);
@@ -2821,7 +2821,7 @@ bool LLMaterialEditor::setFromGltfModel(const tinygltf::Model& model, S32 index,
 
             // get metallic-roughness texture
             index = material_in.pbrMetallicRoughness.metallicRoughnessTexture.index;
-            if (index >= 0)
+            if (index >= 0 && index < (S32)model.images.size())
             {
                 id.set(model.images[index].uri);
                 setMetallicRoughnessId(id);
@@ -2833,7 +2833,7 @@ bool LLMaterialEditor::setFromGltfModel(const tinygltf::Model& model, S32 index,
 
             // get emissive texture
             index = material_in.emissiveTexture.index;
-            if (index >= 0)
+            if (index >= 0 && index < (S32)model.images.size())
             {
                 id.set(model.images[index].uri);
                 setEmissiveId(id);
