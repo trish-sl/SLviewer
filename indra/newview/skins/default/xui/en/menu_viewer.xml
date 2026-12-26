@@ -4757,7 +4757,7 @@ function="World.EnvPreset"
              name="Universal">
               <menu_item_call.on_click
                function="Edit.TakeOff"
-               parameter="tattoo" />
+               parameter="universal" />
               <menu_item_call.on_enable
                function="Edit.EnableTakeOff"
                parameter="universal" />
