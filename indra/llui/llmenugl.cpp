@@ -3753,6 +3753,18 @@ void LLMenuHolderGL::draw()
     LLView::draw();
     // now draw last selected item as overlay
     LLMenuItemGL* selecteditem = (LLMenuItemGL*)sItemLastSelectedHandle.get();
+    // A menu that died this frame is only deleted in the next one, but whatever its callbacks use may
+    // be gone already. Look at the menus it is a submenu of as well.
+    for (LLMenuGL* menu = selecteditem ? selecteditem->getMenu() : nullptr; menu; )
+    {
+        if (menu->isDead())
+        {
+            selecteditem = nullptr;
+            break;
+        }
+        LLMenuItemGL* parent_item = menu->getParentMenuItem();
+        menu = parent_item ? parent_item->getMenu() : nullptr;
+    }
     if (selecteditem && selecteditem->getVisible() && sItemActivationTimer.getStarted() && sItemActivationTimer.getElapsedTimeF32() < ACTIVATE_HIGHLIGHT_TIME)
     {
         // make sure toggle items, for example, show the proper state when fading out
