@@ -229,7 +229,7 @@ protected:
     member_role_changes_map_t mMemberRoleChangeData;
     U32 mNumOwnerAdditions;
 
-    LLGroupMgrGroupData::member_list_t::iterator mMemberProgress;
+    LLUUID mNextMemberID; // Member to continue filling the list with, null to start over
     typedef std::map<LLUUID, boost::signals2::connection> avatar_name_cache_connection_map_t;
     avatar_name_cache_connection_map_t mAvatarNameCacheConnections;
 };

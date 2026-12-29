@@ -1680,7 +1680,7 @@ void LLPanelGroupMembersSubTab::update(LLGroupChange gc)
         gdatap->isRoleDataComplete() &&
         gdatap->isRoleMemberDataComplete())
     {
-        mMemberProgress = gdatap->mMembers.begin();
+        mNextMemberID.setNull();
         mPendingMemberUpdate = true;
         mHasMatch = false;
     }
@@ -1796,8 +1796,11 @@ void LLPanelGroupMembersSubTab::updateMembers()
         return;
     }
 
+    // The members may have changed since the last frame, so look up where to continue
+    LLGroupMgrGroupData::member_list_t::iterator member_iter = gdatap->mMembers.lower_bound(mNextMemberID);
+
     // Cleanup list only for first iteration
-    if (mMemberProgress == gdatap->mMembers.begin())
+    if (member_iter == gdatap->mMembers.begin())
     {
         mMembersList->deleteAllItems();
     }
@@ -1807,24 +1810,24 @@ void LLPanelGroupMembersSubTab::updateMembers()
     LLTimer update_time;
     update_time.setTimerExpirySec(UPDATE_MEMBERS_SECONDS_PER_FRAME);
 
-    for (; mMemberProgress != end && !update_time.hasExpired(); ++mMemberProgress)
+    for (; member_iter != end && !update_time.hasExpired(); ++member_iter)
     {
-        if (!mMemberProgress->second)
+        if (!member_iter->second)
             continue;
 
         // Do filtering on name if it is already in the cache.
         LLAvatarName av_name;
-        if (LLAvatarNameCache::get(mMemberProgress->first, &av_name))
+        if (LLAvatarNameCache::get(member_iter->first, &av_name))
         {
             if (matchesSearchFilter(av_name.getAccountName()))
             {
-                addMemberToList(mMemberProgress->second);
+                addMemberToList(member_iter->second);
             }
         }
         else
         {
             // If name is not cached, onNameCache() should be called when it is cached and add this member to list.
-            avatar_name_cache_connection_map_t::iterator it = mAvatarNameCacheConnections.find(mMemberProgress->first);
+            avatar_name_cache_connection_map_t::iterator it = mAvatarNameCacheConnections.find(member_iter->first);
             if (it != mAvatarNameCacheConnections.end())
             {
                 if (it->second.connected())
@@ -1833,11 +1836,11 @@ void LLPanelGroupMembersSubTab::updateMembers()
                 }
                 mAvatarNameCacheConnections.erase(it);
             }
-            mAvatarNameCacheConnections[mMemberProgress->first] = LLAvatarNameCache::get(mMemberProgress->first, boost::bind(&LLPanelGroupMembersSubTab::onNameCache, this, gdatap->getMemberVersion(), mMemberProgress->second, _2, _1));
+            mAvatarNameCacheConnections[member_iter->first] = LLAvatarNameCache::get(member_iter->first, boost::bind(&LLPanelGroupMembersSubTab::onNameCache, this, gdatap->getMemberVersion(), member_iter->second, _2, _1));
         }
     }
 
-    if (mMemberProgress == end)
+    if (member_iter == end)
     {
         if (mHasMatch)
         {
@@ -1851,6 +1854,7 @@ void LLPanelGroupMembersSubTab::updateMembers()
     }
     else
     {
+        mNextMemberID = member_iter->first;
         mPendingMemberUpdate = true;
     }
 
