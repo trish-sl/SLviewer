@@ -2044,6 +2044,13 @@ void LLFolderViewFolder::onIdleUpdateFavorites(void* data)
             parent = parent->getParentFolder();
         }
     }
+
+    // Nothing changed, or this is the root folder. Without this the check runs again on every frame
+    if (self->mFavoritesDirtyFlags != 0 && self->mFavoritesDirtyFlags != FAVORITE_CLEANUP)
+    {
+        self->mFavoritesDirtyFlags = 0;
+        gIdleCallbacks.deleteFunction(&LLFolderViewFolder::onIdleUpdateFavorites, self);
+    }
 }
 
 
